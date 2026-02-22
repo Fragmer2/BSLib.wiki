@@ -1,680 +1,635 @@
+# BSLib: Полная документация
+
+**BSLib** — это комплексный фреймворк для разработки плагинов Bukkit/Spigot/Paper, который упрощает и автоматизирует большинство рутинных задач, позволяя сосредоточиться на логике плагина, а не на шаблонном коде.
+
 ---
 
-# Документация BSLib API
+## Быстрый справочник
 
-## Введение
+| Модуль | Основной класс | Назначение |
+| :--- | :--- | :--- |
+| Точка входа | `FrameworkPlugin` + `@AutoScan` | Базовый класс плагина с автосканированием |
+| Модули | `ModuleRegistry`, `BSModule` | Расширяемая модульная архитектура |
+| Данные | `@State`, `States` | Сохранение данных игроков и сервера |
+| Сессии | `Sessions`, `Session` | Временные данные игрока (в памяти) |
+| GUI | `LayoutMenu`, `Button`, `ClickContext` | Создание интерактивных меню |
+| Сообщения | `Msg` | Форматирование и отправка сообщений |
+| Кулдауны | `Cooldowns` | Ограничение частоты действий |
+| Асинхронность | `Tasks`, `AsyncChain`, `Async` | Безопасная работа с потоками |
+| Реактивность | `Reactive`, `ReactiveList`, `ReactiveMap` | Отслеживание изменений значений |
+| Шина событий | `Bus` | Внутренние события между модулями |
+| Плейсхолдеры | `Placeholders` | Подстановка переменных в текст |
+| DI | `@Service`, `@Inject`, `ServiceContainer` | Внедрение зависимостей |
 
-BSLib — это современный фреймворк для разработки плагинов под Paper, предоставляющий богатый набор инструментов для ускорения и упрощения разработки. Основные концепции:
+---
 
-- **Реактивное программирование** – автоматическое обновление UI при изменении данных.
-- **Инверсия управления (Dependency Injection)** – управление сервисами и зависимостями через аннотации.
-- **Декларативные команды и GUI** – минимум кода для создания сложных интерфейсов.
-- **Управление состоянием** – удобное сохранение и загрузка данных плагина.
-- **Асинхронные операции** – безопасная работа с потоками.
+## 1. Установка и базовая настройка
 
-**Требования:**
-- Java 17 или выше
-- Paper 1.20+
-- Подключение плагина BSLib в `plugin.yml` (`depend: [BSLib]`)
+Поскольку BSLib является встраиваемой библиотекой, добавьте исходные файлы из архива `BSLib.zip` в ваш проект. Все классы находятся в пакете `io.github.fragmer2.bslib.api`.
 
-## Подключение
+**`plugin.yml`:**
 
-### Maven
-
-```xml
-<repositories>
-    <repository>
-        <id>jitpack.io</id>
-        <url>https://jitpack.io</url>
-    </repository>
-</repositories>
-
-<dependencies>
-    <dependency>
-        <groupId>com.github.Fragmer2.BSLib</groupId>
-        <artifactId>bslib-api</artifactId>
-        <version>последний-коммит</version>
-        <scope>provided</scope>
-    </dependency>
-</dependencies>
+```yaml
+name: MyAwesomePlugin
+version: 1.0
+main: com.myplugin.MyAwesomePlugin
+api-version: 1.18
+depends: [BSLib]
 ```
 
-### Gradle
-
-```groovy
-repositories {
-    maven { url 'https://jitpack.io' }
-}
-
-dependencies {
-    compileOnly 'com.github.Fragmer2.BSLib:bslib-api:последний-коммит'
-}
-```
-
-## Основные модули
-
-### 1. FrameworkPlugin и жизненный цикл
-
-Главный класс плагина должен наследовать `FrameworkPlugin`. Он автоматически управляет DI, командами, слушателями и конфигурацией.
+**Главный класс плагина:**
 
 ```java
+package com.myplugin;
+
 import io.github.fragmer2.bslib.api.FrameworkPlugin;
 import io.github.fragmer2.bslib.api.lifecycle.AutoScan;
 
 @AutoScan
-public class MyPlugin extends FrameworkPlugin {
-    // Всё остальное автоматически
+public final class MyAwesomePlugin extends FrameworkPlugin {
+    // Пусто! @AutoScan сделает всё за вас.
 }
 ```
 
-**Методы для переопределения (все необязательны):**
-- `protected void enable()` – вызывается при включении (до инжекции).
-- `protected void disable()` – при выключении.
+---
 
-**Аннотации жизненного цикла:**
-- `@OnEnable` – метод будет вызван после инжекции.
-- `@OnDisable` – при выключении.
-- `@OnReload` – при перезагрузке (например, через `/bslib reload`).
+## 2. `FrameworkPlugin` и `@AutoScan`
 
-**Пример:**
+`FrameworkPlugin` — это замена стандартного `JavaPlugin`. Аннотация `@AutoScan` автоматически сканирует все классы вашего плагина и регистрирует их по следующим правилам:
+
+| Что ищет | Условие | Действие |
+| :--- | :--- | :--- |
+| Команды | Аннотация `@Command` | Регистрирует в Bukkit |
+| Слушатели | `implements Listener` или `@EventListener` | Регистрирует в Bukkit |
+| Сервисы | Аннотация `@Service` | Помещает в DI-контейнер |
+| Состояния | Аннотация `@State` | Регистрирует в `States` |
+
+Для ручного управления переопределите методы `enable()` и `disable()`:
 
 ```java
-@AutoScan
 public class MyPlugin extends FrameworkPlugin {
-
-    @OnEnable
-    public void onStart() {
-        getLogger().info("Плагин запущен!");
+    @Override
+    protected void enable() {
+        registerListener(new MyListener());
+        registerCommands(new MyCommand());
     }
+}
+```
+
+### Аннотации жизненного цикла
+
+Вместо переопределения `onEnable()` и `onDisable()` используйте аннотации на методах в любом управляемом классе:
+
+```java
+@Service
+public class MyService {
+    @OnEnable
+    public void startup() { /* вызывается при старте */ }
+
+    @OnDisable
+    public void shutdown() { /* вызывается при остановке */ }
 
     @OnReload
-    public void onReload() {
-        getLogger().info("Плагин перезагружен!");
-    }
+    public void reload() { /* вызывается при /bslib reload */ }
 }
 ```
 
-### 2. Dependency Injection (DI)
+---
 
-Аннотации:
-- `@Inject` – для полей, которые нужно автоматически заполнить.
-- `@Service` – класс, помеченный этой аннотацией, автоматически регистрируется в контейнере.
+## 3. Модульная система
 
-**Пример сервиса:**
+BSLib построен на модульной архитектуре. Единственный файл для регистрации новых модулей — `module/ModuleRegistry.java`. Добавление модуля требует ровно одной строки.
+
+**`module/ModuleRegistry.java`:**
 
 ```java
-import io.github.fragmer2.bslib.api.di.Service;
-
-@Service
-public class EconomyService {
-    public double getBalance(Player player) {
-        return 100.0;
-    }
+static {
+    // Каждая строка — это один модуль
+    modules.add(CommandsModule::new);
+    modules.add(GuiModule::new);
+    // Добавьте свой модуль здесь:
+    modules.add(MyNewModule::new);
 }
 ```
 
-**Использование в команде или другом сервисе:**
+### Создание модуля
+
+Унаследуйтесь от `AbstractModule` (рекомендуется) или реализуйте `BSModule` напрямую.
 
 ```java
-import io.github.fragmer2.bslib.api.di.Inject;
+public class ScoreboardModule extends AbstractModule {
 
-public class MyCommands {
-    @Inject
-    private EconomyService economy;
+    @Override
+    public String getId() { return "my-scoreboard"; }
 
-    // ...
-}
-```
+    @Override
+    public String getName() { return "Scoreboard Module"; }
 
-**ServiceContainer** – низкоуровневый доступ к контейнеру (обычно не нужен).
-
-### 3. Командная система
-
-Аннотации для создания команд:
-
-| Аннотация | Применение | Описание |
-|-----------|------------|----------|
-| `@Command` | Класс или метод | Определяет главную команду или подкоманду (на методе). |
-| `@Subcommand` | Метод | Подкоманда внутри класса, помеченного `@Command`. |
-| `@Arg` | Параметр метода | Аргумент команды. Можно указать `defaultValue`. |
-| `@Optional` | Параметр | Аргумент необязателен. |
-| `@JoinArgs` | Параметр | Объединяет все оставшиеся аргументы в одну строку. |
-| `@PlayerOnly` | Метод | Команда только для игроков. |
-| `@ConsoleOnly` | Метод | Только для консоли. |
-| `@Permission` | Класс или метод | Требуемое право. |
-| `@Cooldown` | Метод | Кулдаун для команды. |
-| `@TabComplete` | Параметр | Автодополнение для аргумента. |
-
-**Пример класса с командами:**
-
-```java
-import io.github.fragmer2.bslib.api.command.*;
-
-@Command(value = "shop", description = "Магазин")
-public class ShopCommands {
-
-    @Subcommand(value = "buy", description = "Купить предмет")
-    @PlayerOnly
-    @Cooldown(value = 5, bypassPermission = "shop.bypass")
-    public void buy(Player sender,
-                    @Arg("item") @TabComplete(TabType.MATERIALS) String item,
-                    @Arg(value = "amount", defaultValue = "1") int amount) {
-        sender.sendMessage("Вы купили " + amount + " " + item);
-    }
-
-    @Subcommand("sell")
-    @Permission("shop.sell")
-    public void sell(Player sender, @JoinArgs String items) {
-        // /shop sell diamond sword 5 → items = "diamond sword 5"
-    }
-}
-```
-
-**TabComplete** – можно указать тип из `TabType` или свой список `suggest`.
-
-### 4. GUI (меню)
-
-Три уровня абстракции: `Menu` (ручное), `LayoutMenu` (по шаблону), `ReactiveMenu` (реактивное).
-
-#### 4.1. Menu (базовое)
-
-```java
-import io.github.fragmer2.bslib.api.menu.Menu;
-import io.github.fragmer2.bslib.api.button.Button;
-import io.github.fragmer2.bslib.api.item.Item;
-import org.bukkit.Material;
-
-public class MyMenu extends Menu {
-    public MyMenu() {
-        super("Заголовок", 3); // 3 строки
+    // Зависимости загружаются раньше этого модуля
+    @Override
+    public String[] getDependencies() {
+        return new String[]{ "bslib-states" };
     }
 
     @Override
-    protected void setup() {
-        Button button = Button.of(Item.of(Material.DIAMOND).name("Алмаз").build())
-                .click(ctx -> ctx.player().sendMessage("Кликнул!"));
-        setButton(13, button);
+    public void onEnable(ModuleContext context) {
+        super.onEnable(context);
+        // Регистрируем сервис в DI-контейнере
+        context.container().register(ScoreboardManager.class, new ScoreboardManagerImpl());
+        // Регистрируем слушатель событий
+        registerListeners(new ScoreboardListener());
+    }
+
+    @Override
+    public void onDisable() {
+        // Очистка ресурсов
     }
 }
 ```
 
-Открытие: `new MyMenu().open(player);`
+---
 
-#### 4.2. LayoutMenu (шаблон)
+## 4. Сохранение данных (`@State`)
+
+Система состояний обеспечивает полный цикл сохранения данных: асинхронная запись на диск, кэширование в памяти, отслеживание изменений и автосохранение.
+
+### Создание класса данных
 
 ```java
-import io.github.fragmer2.bslib.api.menu.LayoutMenu;
-import io.github.fragmer2.bslib.api.button.Button;
-import io.github.fragmer2.bslib.api.item.Item;
-import org.bukkit.Material;
+@State("player-data")          // Имя папки для хранения файлов
+public class PlayerData {
+    public final Reactive<Integer> coins = Reactive.of(0);
+    public final Reactive<Integer> level = Reactive.of(1);
+    public final Reactive<String>  rank  = Reactive.of("default");
+    public List<String> unlockedKits = new ArrayList<>();
+}
+```
 
-public class MyLayoutMenu extends LayoutMenu {
-    public MyLayoutMenu() {
-        super("Меню", 3,
+### Работа с данными игрока
+
+```java
+// Получить данные (из кэша или создать новые)
+PlayerData data = States.of(player, PlayerData.class);
+data.coins.set(data.coins.get() + 100);
+
+// Загрузить с диска асинхронно, получить результат на главном потоке
+States.load(player, PlayerData.class, d -> {
+    player.sendMessage("Ваш баланс: " + d.coins.get());
+});
+
+// Сохранить вручную
+States.save(player, PlayerData.class);
+
+// Выгрузить из памяти (сохранить + удалить из кэша)
+States.unload(player, PlayerData.class);
+```
+
+### Глобальные состояния (без привязки к игроку)
+
+```java
+@State("server-config")
+public class ServerConfig {
+    public Reactive<Integer> maxPlayersPerTeam = Reactive.of(5);
+}
+
+// Получить глобальное состояние
+ServerConfig cfg = States.get(plugin, ServerConfig.class);
+cfg.maxPlayersPerTeam.set(10);
+```
+
+### Параметры аннотации `@State`
+
+| Параметр | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `value` | `String` | — | Имя папки для хранения (обязательно) |
+| `autosaveSeconds` | `int` | `300` | Интервал автосохранения в секундах. `0` — отключить |
+| `backend` | `Backend` | `YAML` | Формат хранения: `YAML` или `JSON` |
+
+---
+
+## 5. Сессии (`Sessions`)
+
+`Session` хранит временные данные игрока только в памяти — они удаляются при выходе. `Sessions` также управляет автозагрузкой `@State` классов.
+
+```java
+// Автозагрузка PlayerData при входе и выгрузка при выходе
+Sessions.autoLoad(plugin, PlayerData.class);
+
+// Временные данные сессии
+Session session = Sessions.of(player);
+session.set("editing_sign", true);
+session.set("selected_kit", "warrior");
+
+boolean isEditing = session.getBool("editing_sign");
+String kit = session.getString("selected_kit", "default");
+
+// Удалить конкретный ключ
+session.remove("editing_sign");
+```
+
+---
+
+## 6. Меню и GUI
+
+### `LayoutMenu`
+
+`LayoutMenu` строит инвентарь по строковому шаблону. Каждый символ — это слот. Точка (`.`) и пробел означают пустой слот.
+
+```java
+public class ShopMenu extends LayoutMenu {
+    public ShopMenu() {
+        super("Магазин", 3,
             "#########",
-            "#.A.B.C.#",
+            "#A.B.C.D#",
             "#########"
         );
     }
 
     @Override
     protected void setupLayout() {
-        bind('#', Button.of(Item.of(Material.GRAY_STAINED_GLASS_PANE).name(" ").build()));
-        bind('A', Button.of(Item.of(Material.APPLE).build()));
-        bind('B', Button.of(Item.of(Material.BREAD).build()));
-        bind('C', Button.of(Item.of(Material.COOKED_BEEF).build()));
+        // Заполнить все '#' серым стеклом
+        fill('#', Material.GRAY_STAINED_GLASS_PANE);
+
+        // Привязать кнопки к символам
+        bind('A', Button.of(new ItemStack(Material.DIAMOND))
+            .click(c -> buyItem(c.player(), "diamond")));
+
+        bind('B', Button.of(new ItemStack(Material.EMERALD))
+            .click(c -> buyItem(c.player(), "emerald")));
     }
 }
+
+// Открытие меню
+new ShopMenu().open(player);
 ```
 
-#### 4.3. ReactiveMenu (декларативное, реактивное)
+### Методы `LayoutMenu`
+
+| Метод | Описание |
+| :--- | :--- |
+| `bind(char, Button)` | Привязать символ к кнопке |
+| `fill(char, Material)` | Заполнить все слоты символа материалом |
+| `fill(char, ItemStack)` | Заполнить все слоты символа предметом |
+| `updateBind(char, Button)` | Обновить кнопку и перерисовать меню |
+| `slotOf(char)` | Получить первый слот символа |
+| `slotsOf(char)` | Получить все слоты символа |
+
+### `Button`
 
 ```java
-import io.github.fragmer2.bslib.api.menu.ReactiveMenu;
-import io.github.fragmer2.bslib.api.reactive.Reactive;
-import io.github.fragmer2.bslib.api.item.Item;
-import org.bukkit.Material;
+// Статическая кнопка
+Button.of(item).click(c -> { ... });
 
-Reactive<Integer> counter = Reactive.of(0);
+// Динамическая кнопка (перерисовывается при обновлении меню)
+Button.dynamic(view -> Item.of(Material.DIAMOND).name("Монеты: " + coins.get()))
+      .bind(coins);   // Автообновление при изменении coins
 
-ReactiveMenu.create("Счётчик", 3)
-    .bind(counter) // перерендер при изменении counter
-    .render(ctx -> {
-        ctx.button(13)
-            .item(Item.of(Material.CLOCK)
-                .name("§eСчёт: " + counter.get())
-                .build())
-            .onClick(e -> counter.update(c -> c + 1));
-    })
-    .build()
-    .open(player);
+// Кнопка с командой
+Button.of(item).command("spawn").closeOnClick();
+
+// Кнопка с консольной командой
+Button.of(item).consoleCommand("give " + player.getName() + " diamond 1");
 ```
 
-**Методы `RenderContext`:**
-- `button(int slot)` – построитель кнопки.
-- `fill(Material)` / `fill(ItemStack)` – заполнить пустые слоты.
-- `border(Material)` – рамка.
-- `row(int row, Button)` – установить целый ряд.
-
-**ButtonBuilder:**
-- `item(ItemStack)` – задать предмет.
-- `item(Material)` – задать материал (будет создан простой предмет).
-- `text(String)` – имя предмета.
-- `lore(String...)` – описание.
-- `onClick(Consumer<ClickContext>)` – обработчик.
-- `closeOnClick()` – закрыть меню при клике.
-- `command(String)` – выполнить команду от имени игрока.
-
-### 5. Реактивные значения (Reactive)
-
-Основные классы: `Reactive<T>`, `ReactiveList<T>`, `ReactiveMap<K, V>`.
-
-**Создание:**
-```java
-Reactive<Integer> coins = Reactive.of(100);
-ReactiveList<String> messages = ReactiveList.empty();
-ReactiveMap<String, Double> stats = ReactiveMap.empty();
-```
-
-**Методы `Reactive`:**
-- `get()` – получить значение.
-- `set(T)` – установить новое (уведомляет слушателей).
-- `update(Function<T,T>)` – атомарное обновление.
-- `onChange(BiConsumer<T,T>)` – подписка на изменение (старое, новое).
-- `onSet(Consumer<T>)` – подписка на установку.
-- `map(Function<T,R>)` – создать производное реактивное значение.
-- `asPlaceholder(String)` – зарегистрировать как плейсхолдер (для PlaceholderAPI).
-
-**Пример:**
+### `ClickContext`
 
 ```java
-coins.onChange((oldVal, newVal) -> {
-    player.sendMessage("Баланс изменился: " + newVal);
+Button.of(item).click(c -> {
+    Player player   = c.player();
+    int    slot     = c.getSlot();
+    ClickType type  = c.getClickType();
+
+    if (c.isLeftClick())       { /* ... */ }
+    if (c.isRightClick())      { /* ... */ }
+    if (c.isShiftClick())      { /* ... */ }
+    if (c.isShiftLeftClick())  { /* ... */ }
+    if (c.isShiftRightClick()) { /* ... */ }
+    if (c.isMiddleClick())     { /* ... */ }
+    if (c.isDoubleClick())     { /* ... */ }
+
+    c.close(); // Закрыть меню
 });
 ```
 
-### 6. Управление состоянием (State)
+---
 
-Позволяет сохранять данные объектов в YAML/JSON с автоматической загрузкой и сохранением.
+## 7. Сообщения (`Msg`)
 
-**Аннотации:**
-- `@State("folder")` – класс является сохраняемым.
-- `@StateKey` – поле, являющееся уникальным ключом (например, UUID игрока).
-
-**Пример:**
+`Msg` поддерживает MiniMessage-форматирование, плейсхолдеры и цепочечный API.
 
 ```java
-import io.github.fragmer2.bslib.api.state.State;
-import io.github.fragmer2.bslib.api.state.StateKey;
-import io.github.fragmer2.bslib.api.reactive.Reactive;
+// Простой текст (поддерживает MiniMessage)
+Msg.text("<green>Привет, <gold>" + player.getName() + "</gold>!</green>").send(player);
 
-@State("player-data")
-public class PlayerData {
-    @StateKey
-    private UUID uuid;
-
-    public Reactive<Integer> coins = Reactive.of(0);
-    public long lastLogin;
-}
-```
-
-**Регистрация (в `enable`):**
-```java
-States.register(this, PlayerData.class);
-```
-
-**Использование:**
-```java
-PlayerData data = States.of(player, PlayerData.class);
-data.coins.set(500); // автоматически будет сохранено
-```
-
-**Асинхронная загрузка:**
-```java
-States.load(player, PlayerData.class, loadedData -> {
-    player.sendMessage("Монет: " + loadedData.coins.get());
-});
-```
-
-**Сохранение:** `States.save(player, PlayerData.class);`
-
-**Сессии:** `Sessions` автоматически загружает и выгружает данные при входе/выходе.
-
-### 7. Сообщения и локализация (Msg)
-
-Позволяет отправлять форматированные сообщения с поддержкой плейсхолдеров и языков.
-
-**Инициализация в `enable`:**
-```java
-Msg.init(this, "messages.yml");
-```
-
-**Файл `messages.yml`:**
-```yaml
-prefix: "<gray>[Server]</gray> "
-hello: "<green>Привет, {player}!</green>"
-```
-
-**Отправка:**
-```java
-Msg.key("hello")
-   .replace("player", player.getName())
-   .prefixed()
+// С плейсхолдерами
+Msg.text("У вас <gold>{coins}</gold> монет.")
+   .placeholder("coins", data.coins.get())
    .send(player);
+
+// С префиксом плагина
+Msg.text("Команда выполнена успешно.").prefixed().send(player);
+
+// Из файла локализации
+Msg.key("messages.welcome").send(player);
+
+// Широковещательное сообщение
+Msg.text("<red>Сервер перезагрузится через 5 минут!").broadcast();
 ```
 
-**Методы `MessageBuilder`:**
-- `replace(String, String)` – замена `{...}`.
-- `prefixed()` – добавить префикс.
-- `send(CommandSender)` – отправить.
-- `sendTitle(Player)` – отправить как тайтл.
-- `sendActionBar(Player)` – отправить в action bar.
-- `broadcast()` – отправить всем.
+---
 
-**Поддержка языков:**
-```java
-Msg.addLanguage("ru", Config.of(plugin, "messages_ru.yml"));
-```
+## 8. Кулдауны (`Cooldowns`)
 
-### 8. Асинхронные задачи (Tasks, AsyncChain)
-
-#### Tasks – простой шедулер
+Универсальная система кулдаунов с поддержкой прав для обхода.
 
 ```java
-import io.github.fragmer2.bslib.api.task.Tasks;
-
-// Задача на главном потоке через 20 тиков
-Tasks.sync().delay(20).run(() -> player.sendMessage("Привет"));
-
-// Асинхронная повторяющаяся задача
-Tasks.async().delay(20).repeat(40).run(() -> heavyCalculation());
-
-// Задача с доступом к BukkitTask
-Tasks.timer(20).run(task -> {
-    if (condition) task.cancel();
-});
-```
-
-#### AsyncChain – цепочка асинхронных операций
-
-```java
-Tasks.compute(() -> heavyDatabaseQuery())
-    .thenSync(result -> player.sendMessage("Результат: " + result))
-    .onError(e -> player.sendMessage("Ошибка: " + e.getMessage()))
-    .timeout(5, TimeUnit.SECONDS)
-    .onTimeout(() -> player.sendMessage("Тайм-аут"));
-```
-
-**Методы `AsyncChain`:**
-- `thenSync(Consumer<T>)` – обработать результат на главном потоке.
-- `thenAsync(Function<T,R>)` – продолжить асинхронно.
-- `onError(Consumer<Throwable>)` – обработка ошибки.
-- `timeout(long, TimeUnit)` – установить тайм-аут.
-- `onTimeout(Runnable)` – обработчик тайм-аута.
-- `cancel()` – отменить цепочку.
-
-### 9. Утилиты для потоков (Async)
-
-Проверка и безопасный запуск на нужном потоке.
-
-```java
-import io.github.fragmer2.bslib.api.thread.Async;
-
-Async.ensureSync(); // выбросит исключение, если не на главном
-Async.sync(() -> player.teleport(loc)); // выполнить на главном
-Async.async(() -> fileIO()); // выполнить асинхронно
-Async.syncGet(() -> player.getInventory().getContents()); // получить значение с главного (блокирует)
-```
-
-### 10. Кулдауны (Cooldowns)
-
-```java
-import io.github.fragmer2.bslib.api.cooldown.Cooldowns;
-
-if (Cooldowns.of(player).key("heal").seconds(30).bypass("admin.heal").check()) {
-    player.setHealth(20);
+// Базовая проверка
+if (Cooldowns.of(player).key("heal").seconds(30).check()) {
+    player.setHealth(20.0);
+    player.sendMessage("Вы восстановили здоровье!");
 } else {
     long rem = Cooldowns.of(player).key("heal").remaining();
-    player.sendMessage("Подождите " + rem + " сек.");
+    player.sendMessage("Подождите ещё " + rem + " секунд.");
 }
-```
 
-**Глобальные кулдауны:**
-```java
-Cooldowns.global().key("event").minutes(5).check();
-```
+// С обходом по праву
+Cooldowns.of(player).key("teleport").seconds(10)
+         .bypass("myplugin.tp.nocooldown").check();
 
-### 11. События и шина (Events, Bus)
-
-#### Events – удобные слушатели с автоочисткой
-
-```java
-import io.github.fragmer2.bslib.api.event.Events;
-
-Events.listen(PlayerJoinEvent.class, e -> {
-    e.getPlayer().sendMessage("Добро пожаловать!");
-})
-.filter(e -> !e.getPlayer().hasPermission("vip"))
-.expireAfter(10) // отписаться после 10 вызовов
-.register(this);
-```
-
-#### Bus – лёгкая шина событий
-
-```java
-import io.github.fragmer2.bslib.api.event.Bus;
-
-// Подписка
-Bus.subscribe(MyCustomEvent.class, event -> {
-    // обработка
-}, this);
-
-// Публикация
-Bus.publish(new MyCustomEvent(data));
-```
-
-### 12. Фичи (Features) – флаги возможностей
-
-Позволяет включать/выключать функции плагина на лету.
-
-**Инициализация:**
-```java
-Features.init(this, "features.yml");
-```
-
-**Файл `features.yml`:**
-```yaml
-new-shop: true
-pvp-arena: false
-```
-
-**Проверка:**
-```java
-if (Features.isEnabled("new-shop")) {
-    // ...
+// Глобальный кулдаун (не привязан к игроку)
+if (Cooldowns.global().key("world_boss").minutes(60).check()) {
+    spawnWorldBoss();
 }
+
+// Ручное управление
+Cooldowns.of(player).key("pvp").set(30, TimeUnit.SECONDS);
+Cooldowns.of(player).key("pvp").clear();
 ```
 
-**Изменение в рантайме:**
+---
+
+## 9. Асинхронность (`Tasks`, `AsyncChain`, `Async`)
+
+### `Tasks.compute()` — асинхронная цепочка
+
 ```java
-Features.enable("pvp-arena");
-Features.disable("new-shop");
+// Загрузить из БД → обработать → показать игроку
+Tasks.compute(() -> database.loadStats(player.getUniqueId()))
+     .thenSync(stats -> {
+         // Этот блок выполняется на главном потоке
+         player.sendMessage("Ваш счёт: " + stats.score());
+         updateScoreboard(player, stats);
+     })
+     .onError(e -> player.sendMessage("Ошибка загрузки данных."));
+
+// Цепочка: async → async → sync
+Tasks.compute(() -> fetchFromApi(url))
+     .thenAsync(raw -> parseJson(raw))
+     .thenSync(data -> applyToPlayer(player, data));
+
+// С таймаутом
+Tasks.compute(() -> slowOperation())
+     .timeout(5, TimeUnit.SECONDS)
+     .thenSync(result -> use(result))
+     .onTimeout(() -> player.sendMessage("Превышено время ожидания."));
 ```
 
-**Слушатель изменений:**
+### Утилиты `Async`
+
 ```java
-Features.onChange("new-shop", enabled -> {
-    if (enabled) startShop(); else stopShop();
+// Выполнить на главном потоке (откуда угодно)
+Async.sync(() -> player.teleport(spawnLocation));
+
+// Выполнить асинхронно
+Async.async(() -> heavyDatabaseOperation());
+
+// Проверки потока
+Async.ensureSync();  // Выбросит исключение если не главный поток
+Async.ensureAsync(); // Выбросит исключение если главный поток
+boolean isMain = Async.isMainThread();
+```
+
+---
+
+## 10. Реактивное программирование (`Reactive`)
+
+`Reactive<T>` — обёртка над значением с отслеживанием изменений. Является основой для автоматического обновления GUI.
+
+```java
+// Создание
+Reactive<Integer> coins = Reactive.of(0);
+
+// Чтение и запись
+int current = coins.get();
+coins.set(current + 100);
+
+// Подписка на изменения
+coins.onChange(newValue -> {
+    player.sendMessage("Баланс изменился: " + newValue);
 });
+
+// Привязка к кнопке GUI (автообновление)
+Button.dynamic(view -> Item.of(Material.GOLD_INGOT).name("Монеты: " + coins.get()))
+      .bind(coins);
 ```
 
-### 13. Взаимодействие (Interact) – обработка кликов предметами
+### `ReactiveList<T>`
 
 ```java
-import io.github.fragmer2.bslib.api.interaction.Interact;
+ReactiveList<String> friends = new ReactiveList<>();
+friends.add("Steve");
+friends.remove("Alex");
 
-Interact.onRightClick()
-    .with(Material.STICK)
-    .permission("magic.use")
-    .handle(ctx -> {
-        ctx.player().sendMessage("Вы использовали палочку!");
-        ctx.cancel();
-    })
-    .register(this);
+// Привязка к кнопке
+Button.dynamic(view -> Item.of(Material.PAPER).name("Друзья: " + friends.size()))
+      .bind(friends);
 ```
 
-### 14. Сессии игроков (Sessions)
-
-Хранилище временных данных для игрока.
+### `ReactiveMap<K, V>`
 
 ```java
-import io.github.fragmer2.bslib.api.session.Sessions;
-import io.github.fragmer2.bslib.api.session.Session;
+ReactiveMap<String, Integer> scores = new ReactiveMap<>();
+scores.put("Steve", 100);
+scores.remove("Alex");
 
-Session session = Sessions.of(player);
-session.set("coins", 100);
-int coins = session.getInt("coins");
+Button.dynamic(view -> Item.of(Material.MAP).name("Счёт: " + scores.size()))
+      .bind(scores);
 ```
 
-**Обработчики входа/выхода:**
+---
+
+## 11. Шина событий (`Bus`)
+
+`Bus` — внутренняя шина событий для слабосвязанного общения между модулями плагина.
+
 ```java
-Sessions.onJoin(ctx -> {
-    ctx.session().set("joinTime", System.currentTimeMillis());
+// 1. Объявить событие (Java record — самый лаконичный способ)
+public record PlayerRankupEvent(Player player, String oldRank, String newRank) {}
+
+// 2. Опубликовать событие
+Bus.publish(new PlayerRankupEvent(player, "default", "VIP"));
+
+// 3. Подписаться на событие
+Bus.subscribe(PlayerRankupEvent.class, event -> {
+    event.player().sendMessage("Поздравляем с рангом " + event.newRank() + "!");
+    giveRankRewards(event.player(), event.newRank());
 });
-Sessions.onQuit((player, session) -> {
-    saveData(session);
-});
+
+// Отписаться от всех событий плагина при выключении
+Bus.unsubscribeAll(plugin);
 ```
 
-### 15. Предметы (Item, Items)
+---
 
-Удобный билдер для `ItemStack`.
+## 12. Плейсхолдеры (`Placeholders`)
+
+Встроенная система плейсхолдеров в формате `{ключ}`. Работает без PlaceholderAPI, но может быть с ним интегрирована.
 
 ```java
-import io.github.fragmer2.bslib.api.item.Item;
+// Статический плейсхолдер
+Placeholders.register("server_name", () -> "MyServer");
 
-ItemStack sword = Item.of(Material.DIAMOND_SWORD)
-    .name("§bЛегендарный меч")
-    .lore("§7Сила", "§7+5 урона")
-    .enchant(Enchantment.DAMAGE_ALL, 5)
-    .glow()
-    .unbreakable()
-    .build();
+// Динамический (для каждого игрока)
+Placeholders.register("player_level", player -> String.valueOf(getLevel(player)));
+
+// Привязка Reactive-значения
+Reactive<Integer> coins = data.coins;
+Placeholders.asPlaceholder("coins", coins);
+
+// Per-player Reactive
+Placeholders.asPlaceholder("coins", p -> States.of(p, PlayerData.class).coins);
+
+// Применение
+String result = Placeholders.apply(player, "Сервер: {server_name}, монеты: {coins}");
+
+// Применение без игрока (только статические плейсхолдеры)
+String result = Placeholders.apply("Добро пожаловать на {server_name}!");
 ```
 
-**Сериализация предметов:**
-```java
-String data = Items.serialize(itemStack);
-ItemStack restored = Items.deserialize(data);
-```
+---
 
-### 16. Отладка (Debug, GuiInspector)
+## 13. Внедрение зависимостей (DI)
 
-#### Debug – общая информация
+BSLib содержит лёгкий DI-контейнер, который позволяет избавиться от статических полей и синглтонов.
 
 ```java
-Debug.enable();
-Debug.report(sender); // отправить отчёт
-```
+// 1. Объявить сервис
+@Service
+public class DatabaseService {
+    public PlayerStats loadStats(UUID uuid) { ... }
+}
 
-#### GuiInspector – инспектор GUI
+// 2. Внедрить в любой управляемый класс
+@Command(name = "stats")
+public class StatsCommand {
+    @Inject
+    private DatabaseService db;
 
-```java
-// Включение для игрока (например, по команде)
-GuiInspector.toggle(player);
-// При клике на кнопку в меню будет показана отладочная информация
-```
-
-### 17. Модули (Module, ModuleManager)
-
-Позволяет организовать код плагина в независимые модули.
-
-```java
-public class MyModule implements Module {
-    @Override public String getId() { return "my-module"; }
-    @Override public void onEnable(Plugin plugin, ServiceContainer container) {
-        // регистрация сервисов и т.д.
+    @Subcommand
+    public void showStats(Player player) {
+        Tasks.compute(() -> db.loadStats(player.getUniqueId()))
+             .thenSync(stats -> player.sendMessage("Ваш счёт: " + stats.score()));
     }
 }
 ```
 
-Регистрация:
+Ручная регистрация и получение:
+
 ```java
-BSLib.getModuleManager().register(new MyModule());
-BSLib.getModuleManager().enableAll();
+ServiceContainer container = BSLib.getContainer();
+
+// Регистрация
+container.register(Economy.class, new VaultEconomy());
+container.registerLazy(HeavyService.class, () -> new HeavyService());
+
+// Получение
+Economy eco = container.get(Economy.class);
+
+// Проверка наличия
+boolean hasEco = container.has(Economy.class);
 ```
 
-## Полный пример плагина
+---
 
-Ниже приведён пример, объединяющий многие возможности BSLib.
+## 14. Полный пример плагина
+
+Ниже приведён пример минимального, но полнофункционального плагина, использующего все ключевые возможности BSLib.
 
 ```java
+// --- Главный класс ---
 @AutoScan
-public class DemoPlugin extends FrameworkPlugin {
+public final class ExamplePlugin extends FrameworkPlugin {}
 
+
+// --- Данные игрока ---
+@State("player-data")
+public class PlayerData {
+    public final Reactive<Integer> coins = Reactive.of(0);
+    public final Reactive<String>  rank  = Reactive.of("default");
+}
+
+
+// --- Сервис ---
+@Service
+public class EconomyService {
+    @OnEnable
+    public void init() {
+        Sessions.autoLoad(BSLib.getPlugin(), PlayerData.class);
+        Placeholders.asPlaceholder("coins", p -> States.of(p, PlayerData.class).coins);
+    }
+
+    public void addCoins(Player player, int amount) {
+        PlayerData data = States.of(player, PlayerData.class);
+        data.coins.set(data.coins.get() + amount);
+    }
+}
+
+
+// --- Команда ---
+@Command(name = "coins", description = "Управление монетами")
+public class CoinsCommand {
     @Inject
     private EconomyService economy;
 
-    private final Reactive<Integer> online = Reactive.of(0);
+    @Subcommand
+    public void balance(Player player) {
+        PlayerData data = States.of(player, PlayerData.class);
+        Msg.text("Ваш баланс: <gold>{coins}</gold> монет.")
+           .placeholder("coins", data.coins.get())
+           .prefixed().send(player);
+    }
+
+    @Subcommand
+    @Permission("coins.give")
+    public void give(Player sender, Player target, int amount) {
+        if (Cooldowns.of(sender).key("coins.give").seconds(5).check()) {
+            economy.addCoins(target, amount);
+            Msg.text("Выдано " + amount + " монет игроку " + target.getName()).send(sender);
+        }
+    }
+}
+
+
+// --- Меню ---
+public class WalletMenu extends LayoutMenu {
+    private final PlayerData data;
+
+    public WalletMenu(Player player) {
+        super("Кошелёк", 3,
+            "#########",
+            "####C####",
+            "#########"
+        );
+        this.data = States.of(player, PlayerData.class);
+    }
 
     @Override
-    protected void enable() {
-        config("config.yml");
-        online.set(Bukkit.getOnlinePlayers().size());
-
-        // Автоматическое обновление онлайн-счётчика
-        Bukkit.getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onJoin(PlayerJoinEvent e) { online.set(Bukkit.getOnlinePlayers().size()); }
-            @EventHandler
-            public void onQuit(PlayerQuitEvent e) { online.set(Bukkit.getOnlinePlayers().size()); }
-        }, this);
-
-        Msg.init(this, "messages.yml");
-        Features.init(this, "features.yml");
-    }
-
-    @OnEnable
-    public void afterDi() {
-        getLogger().info("Economy service loaded: " + (economy != null));
-    }
-}
-
-@Service
-public class EconomyService {
-    public double getBalance(Player p) { return 100.0; }
-}
-
-@Command("demo")
-public class DemoCommands {
-    @Inject private EconomyService economy;
-
-    @Subcommand("balance")
-    @PlayerOnly
-    public void balance(Player sender) {
-        double bal = economy.getBalance(sender);
-        Msg.key("balance").replace("amount", bal).send(sender);
-    }
-
-    @Subcommand("menu")
-    @PlayerOnly
-    public void menu(Player sender) {
-        Reactive<Integer> counter = Reactive.of(0);
-        ReactiveMenu.create("Демо меню", 3)
-            .bind(counter)
-            .render(ctx -> {
-                ctx.button(13)
-                    .item(Item.of(Material.CLOCK).name("§eСчёт: " + counter.get()).build())
-                    .onClick(e -> counter.update(c -> c + 1));
-            })
-            .build()
-            .open(sender);
+    protected void setupLayout() {
+        fill('#', Material.GRAY_STAINED_GLASS_PANE);
+        bind('C', Button.dynamic(view ->
+            new ItemStack(Material.GOLD_INGOT))
+            .bind(data.coins)
+        );
     }
 }
 ```
-
-## Заключение
-
-BSLib предоставляет мощный и гибкий инструментарий для создания современных плагинов под Paper. Использование описанных модулей позволит вам писать чистый, поддерживаемый код с минимальным количеством шаблонного кода.
-
-За дальнейшими примерами и обновлениями обращайтесь к исходному коду и wiki проекта.
