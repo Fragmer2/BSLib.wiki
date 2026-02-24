@@ -6,4 +6,4 @@
 
 * [Mid Developer Guide](https://github.com/Fragmer2/BSLib/wiki/MID%E2%80%90DEVELOPER%E2%80%90DOCUMANTATION.md)
 
-* [Full Developer Guide](https://github.com/Fragmer2/BSLib/wiki/Full%E2%80%90Documentation.md)
+* [Full Developer Guide](https://github.com/Fragmer2/BSLib/wiki/Full%E2%80%90Documentation%E2%80%90Developer%E2%80%90Guide.md)
