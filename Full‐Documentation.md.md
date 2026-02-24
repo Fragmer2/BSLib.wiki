@@ -9,44 +9,6 @@
 </blockquote>
 <hr>
 <h2>Содержание</h2>
-<ol>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#1-%D0%B2%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5-%D0%B8-%D0%B0%D1%80%D1%85%D0%B8%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D0%B0">Введение и архитектура</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#2-%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-bslib">Подключение BSLib</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#3-frameworkplugin--%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%B0-%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D0%B0">FrameworkPlugin — основа плагина</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#4-autoscan--%D0%BD%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9-%D0%B1%D0%BE%D0%B9%D0%BB%D0%B5%D1%80%D0%BF%D0%BB%D0%B5%D0%B9%D1%82">AutoScan — нулевой бойлерплейт</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#5-dependency-injection-di">Dependency Injection (DI)</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#6-%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B">Команды</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#7-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D1%8F">Конфигурация</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#8-gui-%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D0%BC%D0%B5%D0%BD%D1%8E">GUI-система (меню)</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#9-reactive--%D1%80%D0%B5%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5-%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D1%8F">Reactive — реактивные значения</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#10-reactivelist-%D0%B8-reactivemap">ReactiveList и ReactiveMap</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#11-reactivebinding--%D0%BF%D1%80%D0%B8%D0%B2%D1%8F%D0%B7%D0%BA%D0%B8-%D0%BA-ui">ReactiveBinding — привязки к UI</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#12-reactivemenu--%D0%B4%D0%B5%D0%BA%D0%BB%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5-gui">ReactiveMenu — декларативные GUI</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#13-event-api--%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D1%8F">Event API — события</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#14-bus--%D0%BC%D0%B5%D0%B6%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D0%BD%D0%B0%D1%8F-%D1%88%D0%B8%D0%BD%D0%B0">Bus — межплагинная шина</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#15-%D1%81%D0%B5%D1%81%D1%81%D0%B8%D0%B8-%D0%B8%D0%B3%D1%80%D0%BE%D0%BA%D0%BE%D0%B2">Сессии игроков</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#16-state--%D0%BF%D0%B5%D1%80%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BD%D1%82%D0%BD%D0%BE%D0%B5-%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">State — персистентное состояние</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#17-tasks--%D0%BF%D0%BB%D0%B0%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D1%89%D0%B8%D0%BA-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">Tasks — планировщик задач</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#18-asyncchain--%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D1%8B%D0%B5-%D1%86%D0%B5%D0%BF%D0%BE%D1%87%D0%BA%D0%B8">AsyncChain — безопасные цепочки</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#19-thread-safety--async-%D1%83%D1%82%D0%B8%D0%BB%D0%B8%D1%82%D1%8B">Thread Safety — Async утилиты</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#20-%D0%BA%D1%83%D0%BB%D0%B4%D0%B0%D1%83%D0%BD%D1%8B">Кулдауны</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#21-%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B8-%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F-msg">Сообщения и локализация (Msg)</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#22-%D0%BF%D0%BB%D0%B5%D0%B9%D1%81%D1%85%D0%BE%D0%BB%D0%B4%D0%B5%D1%80%D1%8B">Плейсхолдеры</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#23-item-builder">Item Builder</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#24-item-serialization">Item Serialization</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#25-interaction-api">Interaction API</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#26-feature-flags">Feature Flags</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#27-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0">Модульная система</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#28-services--%D0%B3%D0%BB%D0%BE%D0%B1%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%80%D0%B5%D0%B5%D1%81%D1%82%D1%80-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%BE%D0%B2">Services — глобальный реестр сервисов</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#29-debug-%D0%B8-%D0%B4%D0%B8%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D0%B0">Debug и диагностика</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#30-lifecycle-%D1%85%D1%83%D0%BA%D0%B8">Lifecycle-хуки</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#31-live-reload">Live Reload</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#32-capability-registry">Capability Registry</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#33-pluginmessagebus">PluginMessageBus</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#34-remotebridge">RemoteBridge</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#35-%D0%B0%D0%BD%D0%BD%D0%BE%D1%82%D0%B0%D1%86%D0%B8%D0%B8-api-status">Аннотации API Status</a></li>
-<li><a href="https://claude.ai/chat/2fbc24e6-bb6b-4f08-bb23-15916a0e4af9#36-%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0">Структура проекта</a></li>
-</ol>
 <hr>
 <h2>1. Введение и архитектура</h2>
 <p>BSLib — фреймворк для разработки плагинов Paper, устраняющий бойлерплейт-код. Архитектура разделена на два модуля Maven:</p>
